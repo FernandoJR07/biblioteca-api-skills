@@ -53,6 +53,24 @@ describe('livros', () => {
     assert.equal(corpo.erro.codigo, 'DADOS_INVALIDOS');
   });
 
+  it('recusa ano como texto "dois mil e vinte" com 422', async () => {
+    const { resposta, corpo } = await criarLivro({ ano: 'dois mil e vinte' });
+    assert.equal(resposta.status, 422);
+    assert.equal(corpo.erro.codigo, 'DADOS_INVALIDOS');
+  });
+
+  it('recusa atualização com ano como texto com 422', async () => {
+    const { corpo: criado } = await criarLivro();
+    const resposta = await fetch(`${base}/livros/${criado.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ titulo: 'Dom Casmurro', autor: 'Machado de Assis', ano: 'dois mil e vinte' }),
+    });
+    const corpo = await resposta.json();
+    assert.equal(resposta.status, 422);
+    assert.equal(corpo.erro.codigo, 'DADOS_INVALIDOS');
+  });
+
   it('busca um livro pelo identificador', async () => {
     const { corpo: criado } = await criarLivro();
     const resposta = await fetch(`${base}/livros/${criado.id}`);
